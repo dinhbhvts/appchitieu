@@ -6,6 +6,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.notebook_item import NotebookItem
+from app.models.notebook_item_log import NotebookItemLog
 
 
 def create(db: Session, data: dict) -> NotebookItem:
@@ -57,6 +58,13 @@ def list_all(
                 NotebookItem.health_insurance_no.ilike(like),
                 NotebookItem.document_type.ilike(like),
                 NotebookItem.document_no.ilike(like),
+                # Nội dung Nhật ký của mục.
+                NotebookItem.id.in_(
+                    select(NotebookItemLog.notebook_item_id).where(
+                        NotebookItemLog.is_deleted.is_(False),
+                        NotebookItemLog.content.ilike(like),
+                    )
+                ),
             )
         )
     stmt = stmt.order_by(NotebookItem.type, NotebookItem.title)

@@ -28,6 +28,7 @@ from app.api.routes import (
     categories,
     lunar,
     notebook_attachments,
+    notebook_item_logs,
     notebook_items,
     notebook_types,
     push,
@@ -144,6 +145,7 @@ app.include_router(assets.router, dependencies=_auth)
 app.include_router(categories.router, dependencies=_auth)
 app.include_router(notebook_items.router, dependencies=_auth)
 app.include_router(notebook_attachments.router, dependencies=_auth)
+app.include_router(notebook_item_logs.router, dependencies=_auth)
 app.include_router(notebook_types.router, dependencies=_auth)
 app.include_router(push.router, dependencies=_auth)
 app.include_router(lunar.router, dependencies=_auth)

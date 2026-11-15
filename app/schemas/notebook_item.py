@@ -97,6 +97,30 @@ class NotebookItemRead(NotebookItemBase):
     # wasn't configured yet) - attachments still work, just land in the
     # shared root folder instead of this person's own subfolder.
     profile_name: str | None = None
+    # Tóm tắt Nhật ký (chỉ điền ở GET /notebook-items - xem
+    # notebook_item_service.list_items): số dòng + dòng mới nhất.
+    log_count: int = 0
+    last_log_date: date_type | None = None
+    last_log_content: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class NotebookItemLogCreate(BaseModel):
+    log_date: date_type
+    content: str
+
+
+class NotebookItemLogUpdate(BaseModel):
+    log_date: date_type | None = None
+    content: str | None = None
+
+
+class NotebookItemLogRead(BaseModel):
+    id: int
+    notebook_item_id: int
+    log_date: date_type
+    content: str
 
     model_config = ConfigDict(from_attributes=True)
 

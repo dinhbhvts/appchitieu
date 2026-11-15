@@ -10,6 +10,7 @@ from app.models.asset import AssetSnapshot
 from app.models.category import Category
 from app.models.notebook_attachment import NotebookAttachment
 from app.models.notebook_item import NotebookItem
+from app.models.notebook_item_log import NotebookItemLog
 from app.models.notebook_type import NotebookType
 from app.models.push_subscription import PushSubscription
 from app.models.savings import SavingsDeposit
@@ -29,6 +30,7 @@ __all__ = [
     "Category",
     "NotebookAttachment",
     "NotebookItem",
+    "NotebookItemLog",
     "NotebookType",
     "PushSubscription",
     "SavingsDeposit",

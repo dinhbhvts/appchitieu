@@ -60,7 +60,8 @@ def _prepare_data(db: Session, data: dict) -> dict:
 
 
 def list_items(db: Session, type: str | None = None, q: str | None = None):
-    return repo.list_all(db, type=type, q=q)
+    from app.services import notebook_item_log_service
+    return notebook_item_log_service.attach_summaries(db, repo.list_all(db, type=type, q=q))
 
 
 def create_item(db: Session, payload: NotebookItemCreate, actor_id=None):
