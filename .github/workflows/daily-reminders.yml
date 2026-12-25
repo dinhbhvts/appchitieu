@@ -21,6 +21,18 @@ jobs:
   run-daily:
     runs-on: ubuntu-latest
     steps:
+      # Render free tier (từ 12/2026) chỉ thức dậy với request GET - POST bên
+      # dưới không đánh thức được máy chủ đang ngủ. Gọi GET /health trước và
+      # chờ tới khi máy chủ trả lời (tối đa ~5 phút) rồi mới POST.
+      - name: Đánh thức máy chủ (GET /health)
+        run: |
+          for i in $(seq 1 20); do
+            if curl --fail --silent --max-time 20 "${{ secrets.VIBEAPP_BACKEND_URL }}/health"; then
+              echo " -> máy chủ đã thức (lần thử $i)"; exit 0
+            fi
+            echo "Chưa thức, thử lại sau 15 giây (lần $i)"; sleep 15
+          done
+          echo "Máy chủ không thức dậy sau ~5 phút"; exit 1
       - name: Gọi /push/run-daily (chờ Render thức dậy nếu đang ngủ, tự thử lại nếu lần đầu lỗi)
         run: |
           curl --fail --show-error --silent \
