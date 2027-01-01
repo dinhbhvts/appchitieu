@@ -23,16 +23,22 @@ jobs:
     steps:
       # Render free tier (từ 12/2026) chỉ thức dậy với request GET - POST bên
       # dưới không đánh thức được máy chủ đang ngủ. Gọi GET /health trước và
-      # chờ tới khi máy chủ trả lời (tối đa ~5 phút) rồi mới POST.
+      # chờ tới khi máy chủ trả lời (tối đa ~10 phút) rồi mới POST. Mỗi lần
+      # thử đều in mã HTTP + thời gian để biết Render trả về gì khi chưa thức
+      # (vd 429/502/503 hay hết giờ chờ) - xem log của bước này khi bị lỗi.
       - name: Đánh thức máy chủ (GET /health)
         run: |
-          for i in $(seq 1 20); do
-            if curl --fail --silent --max-time 20 "${{ secrets.VIBEAPP_BACKEND_URL }}/health"; then
-              echo " -> máy chủ đã thức (lần thử $i)"; exit 0
-            fi
-            echo "Chưa thức, thử lại sau 15 giây (lần $i)"; sleep 15
+          URL="${{ secrets.VIBEAPP_BACKEND_URL }}/health"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /tmp/body.txt -w "%{http_code} %{time_total}s" \
+              --max-time 30 -A "$UA" -H "Cache-Control: no-cache" "$URL?t=$(date +%s)" || true)
+            echo "$(date -u +%H:%M:%S) lần $i: HTTP $CODE $(head -c 120 /tmp/body.txt 2>/dev/null | tr '\n' ' ')"
+            case "$CODE" in 200*) echo "-> máy chủ đã thức"; exit 0;; esac
+            sleep 20
           done
-          echo "Máy chủ không thức dậy sau ~5 phút"; exit 1
+          echo "::error::Máy chủ Render không thức dậy sau ~10 phút (xem mã HTTP từng lần ở trên)"
+          exit 1
       - name: Gọi /push/run-daily (chờ Render thức dậy nếu đang ngủ, tự thử lại nếu lần đầu lỗi)
         run: |
           curl --fail --show-error --silent \
